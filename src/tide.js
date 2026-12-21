@@ -1,11 +1,14 @@
 const { sin, cos, PI, exp } = Math
 const tau = 2 * PI
-// Release, impact, relative volume and lateral drift. All clocks use scroll progress.
-const drops = [
-  [63.6, 67.55, 1, -0.005],
-  [66.15, 69.78, 0.74, 0.009],
-  [68.05, 71.68, 0.94, -0.008],
-  [70.65, 73.64, 0.67, 0.006],
+// Pressure pulses drive small travelling ripples while the flow stays connected.
+const pulses = [
+  [65.2, 1],
+  [66.5, 0.36],
+  [68.2, 0.51],
+  [69.7, 0.43],
+  [71.4, 0.48],
+  [73, 0.35],
+  [74.8, 0.47],
 ]
 function color(gradient, stops) {
   stops.forEach(([at, tint]) => gradient.addColorStop(at, tint))
@@ -140,7 +143,9 @@ export function makeTide(canvas, ease, ramp) {
     const surge = ease(p, 68, 73) * (1 - ease(p, 80, 86))
     if (level > h * 1.04) return
     const depth = Math.min(h, w * 0.94)
-    const radius = unit * 8.6
+    const force = ease(p, 65.15, 65.55) * (1 - ease(p, 74.55, 75.2))
+    const driftX = unit * (4 * sin(p * 2.9) + 1.2 * sin(p * 6.8))
+    const contact = 0.5 + driftX / w
     const base = (u, l = 0) => {
       const a = tau * u
       return (
@@ -152,46 +157,30 @@ export function makeTide(canvas, ease, ramp) {
             0.0015 * sin(a * 13 + p * 2.18))
       )
     }
-    // Displace the actual liquid boundary: cavity, flared shoulders, then a rebound jet.
-    const impacts = []
-    for (const [, hit, size, dx] of drops) {
-      const age = p - hit
-      if (age <= 0 || age >= 2.4) continue
-      const spread = 0.016 + 0.045 * age
-      impacts.push({
-        age,
-        size,
-        dx,
-        spread,
-        hollow: 0.049 * ease(age, 0, 0.19) * (1 - ease(age, 0.2, 0.61)),
-        crown: 0.055 * ease(age, 0, 0.28) * (1 - ease(age, 0.32, 1.05)),
-        jet: 0.097 * ease(age, 0.35, 0.8) * (1 - ease(age, 0.8, 1.76)),
-      })
-    }
+    // The inflow depresses the surface; the displaced liquid rises on either side.
     function splash(u) {
-      let displacement = 0
-      for (const a of impacts) {
-        const d = ((u - 0.5 - a.dx) * w) / depth
-        if (Math.abs(d) > 0.24) continue
-        const left = (d + a.spread) / 0.014,
-          right = (d - a.spread * 1.22) / 0.018
-        const centre = (d - 0.007 * sin(a.age * 4)) / (0.01 + 0.009 * a.age)
-        displacement +=
-          depth *
-          a.size *
-          (a.hollow * exp((-d * d) / 0.00039) -
-            a.crown * (exp(-left * left) + 0.72 * exp(-right * right)) -
-            a.jet * (0.73 * exp(-centre * centre) + 0.27 * exp(-centre * centre * 0.15)))
-      }
-      return displacement
+      const d = ((u - contact) * w) / depth
+      if (Math.abs(d) > 0.17) return 0
+      const shoulder = 0.035 + 0.006 * sin(p * 6.2)
+      const cavity = 0.024 + 0.005 * cos(8 * p)
+      const rebound = ease(p, 74.8, 75.14) * (1 - ease(p, 75.14, 75.84))
+      return (
+        depth *
+        (force *
+          (cavity * exp((-d * d) / 0.00048) -
+            0.019 * exp(-(((d + shoulder) / 0.024) ** 2)) -
+            0.014 * exp(-(((d - shoulder) / 0.027) ** 2)) +
+            0.004 * sin(213 * d + p * 9) * exp((-d * d) / 0.005)) -
+          0.022 * rebound * exp((-d * d) / 0.00056))
+      )
     }
     // Travelling ripples decay with distance and time.
     const ripple = (u) => {
       let y = 0
-      for (const [, hit, size, dx] of drops) {
+      for (const [hit, size] of pulses) {
         const age = p - hit
         if (age <= 0 || age > 5) continue
-        const d = Math.abs(u - 0.5 - dx) - age * 0.148
+        const d = Math.abs(u - 0.5) - age * 0.148
         y -=
           depth *
           0.028 *
@@ -203,7 +192,7 @@ export function makeTide(canvas, ease, ramp) {
       return y
     }
     // Compute the travelling ripples once per sample, shared by every layer.
-    const count = impacts.length ? Math.max(260, Math.ceil(w / 3)) : Math.ceil(w / (moving ? 10 : 5))
+    const count = force ? Math.max(260, Math.ceil(w / 3)) : Math.ceil(w / (moving ? 10 : 5))
     const heights = new Float32Array(count + 1),
       ripples = new Float32Array(count + 1)
     for (let j = 0; j <= count; j++) {
@@ -246,17 +235,12 @@ export function makeTide(canvas, ease, ramp) {
       c.fillStyle = wet ? '#fff1d7' : '#361c12'
       c.font = '900 ' + size + 'px Alegreya,Georgia'
       c.letterSpacing = -size * 0.017 + 'px'
-      c.textAlign = mobile ? 'center' : 'right'
-      c.fillText('Капля', mobile ? x : w * 0.445, y + sin(p) * sway, mobile ? w * 0.88 : w * 0.41)
+      c.textAlign = 'right'
+      c.fillText('Тонкой', w * 0.46, y + sin(p) * sway, w * 0.42)
       c.fillStyle = wet ? '#f7bd83' : '#8a3c20'
       c.font = 'italic 900 ' + size * 0.94 + 'px Alegreya,Georgia'
-      c.textAlign = mobile ? 'center' : 'left'
-      c.fillText(
-        'за  каплей',
-        mobile ? x : w * 0.53,
-        y + (mobile ? size * 0.91 : 0) + cos(p) * sway,
-        mobile ? w * 0.91 : w * 0.42,
-      )
+      c.textAlign = 'left'
+      c.fillText('струёй', w * 0.54, y + cos(p) * sway, w * 0.42)
       c.restore()
     }
     title(false)
@@ -268,64 +252,62 @@ export function makeTide(canvas, ease, ramp) {
       c.fillStyle = tint
       c.fill(profile(l, offset))
     }
-    // The head accelerates before the trailing filament pinches free.
-    for (const [start, hit, size, dx] of drops) {
-      if (p < start - 0.75 || p > hit + 0.95) continue
-      const t = ramp(p, start, hit),
-        grow = ease(p, start - 0.75, start)
-      const r = radius * size * grow
-      if (!r) continue
-      const bottom = surface(0.5 + dx)
-      const y = tip + r * 2.7 + (bottom - tip - r * 2.7) * t * t
-      const xx = x + w * dx * t * t
-      const tail = ease(p, start + 2.18, hit + 0.95)
-      const top = tip - 2 + tail * (bottom - tip + 5)
-      const reach = y - top
-      if (reach <= 0) continue
-      const root = x + (xx - x) * tail
-      const thickness = r * (0.44 + 0.09 * sin(p * 6)) * (1 - 0.64 * sin(PI * tail))
-      const bulb = r * (1 - 0.68 * ease(t, 0.78, 1))
-      const tint = color(c.createLinearGradient(xx - r, 0, xx + r, 0), [
-        [0, '#773009'],
-        [0.26, '#ce7636'],
-        [0.46, '#632205'],
-        [0.8, '#421603'],
-        [1, '#a24b0a'],
-      ])
-      c.fillStyle = tint
-      c.beginPath()
-      c.moveTo(root - thickness, top)
-      c.bezierCurveTo(
-        root - thickness * 0.55,
-        top + reach * 0.46,
-        xx - bulb * 0.34,
-        y - bulb * 2.9,
-        xx - bulb * 0.86,
-        y - bulb * 0.58,
-      )
-      c.bezierCurveTo(
-        xx - bulb * 1.52,
-        y + bulb * 1.76,
-        xx + bulb * 1.4,
-        y + bulb * 1.64,
-        xx + bulb * 0.85,
-        y - bulb * 0.6,
-      )
-      c.bezierCurveTo(
-        xx + bulb * 0.45,
-        y - bulb * 2.8,
-        root + thickness * 0.64,
-        top + reach * 0.36,
-        root + thickness,
-        top,
-      )
-      c.fill()
-      c.beginPath()
-      c.moveTo(root - thickness * 0.45, top + 1)
-      c.quadraticCurveTo(root - thickness * 0.23, top + reach * 0.52, xx - bulb * 0.46, y)
-      c.strokeStyle = '#ffcb8399'
-      c.lineWidth = Math.max(0.5, r * 0.14)
-      c.stroke()
+    // A single tapered ribbon, sampled in time of flight. Both sides and
+    // the specular streaks follow the same accelerating flow.
+    const bottom = surface(contact)
+    const flight = ramp(p, 63.4, 65.2)
+    const cutoff = ramp(p, 73.75, 74.98)
+    if (flight > cutoff && bottom > tip) {
+      const steps = 54
+      const points = []
+      for (let i = 0; i <= steps; i++) {
+        const t = cutoff + ((flight - cutoff) * i) / steps
+        const fall = t * (0.48 + 0.52 * t)
+        const phase = p * 6.7 - t * 14
+        const y = tip - 2 + fall * (bottom - tip + 7)
+        const mid =
+          x + driftX * fall + unit * sin(PI * fall) * (1.13 * sin(phase) + 0.68 * sin(phase * 2.4))
+        const width =
+          unit *
+          (9 - 4.4 * t) *
+          (1 + 0.115 * sin(phase) + 0.053 * cos(phase * 2.31)) *
+          (1 - ease(p - t * 1.23, 73.12, 73.75))
+        points.push({ mid, y, width, phase })
+      }
+      function strip(l, r, tint) {
+        c.beginPath()
+        for (let i = 0; i <= steps; i++) {
+          const a = points[i]
+          c.lineTo(a.mid + a.width * l, a.y)
+        }
+        for (let i = steps; i >= 0; i--) {
+          const a = points[i]
+          c.lineTo(a.mid + a.width * r, a.y)
+        }
+        c.closePath()
+        c.fillStyle = tint
+        c.fill()
+      }
+      strip(-1, 1, '#682608')
+      strip(-0.87, 0.76, '#a44b14')
+      strip(-0.42, 0.84, '#491400')
+      strip(0.56, 0.8, '#88300d')
+      strip(-0.8, -0.63, '#ffb666')
+      strip(0.87, 0.97, '#f9a44d')
+      for (const side of [-0.61, 0.56]) {
+        for (let i = 1; i <= steps; i++) {
+          const a = points[i - 1],
+            b = points[i]
+          const shine = sin(a.phase + side * 3)
+          if (shine < 0) continue
+          c.beginPath()
+          c.moveTo(a.mid + a.width * (side + 0.12 * cos(a.phase)), a.y)
+          c.lineTo(b.mid + b.width * (side + 0.12 * cos(b.phase)), b.y)
+          c.strokeStyle = 'rgba(255,230,173,' + shine * 0.79 + ')'
+          c.lineWidth = Math.max(0.65, a.width * 0.22)
+          c.stroke()
+        }
+      }
     }
     c.save()
     c.fillStyle = color(c.createLinearGradient(0, level - edge * 2, 0, level + depth * 0.83), [
@@ -385,6 +367,21 @@ export function makeTide(canvas, ease, ramp) {
       c.fill()
     }
     c.clip(main)
+    // Entrained air descends below the impact, rolls outward and rises.
+    const fizz = ease(p, 65.2, 65.75) * (1 - ease(p, 74.9, 76.9))
+    if (fizz) {
+      for (let i = 0; i < 148; i++) {
+        const [a, b, z, q] = foam[i]
+        const t = (a + p * (0.34 + 0.16 * b)) % 1
+        const spread = (0.009 + 0.096 * t) * depth
+        const px = w * contact + spread * ((b - 0.5) * 2 + 0.22 * sin(t * 9 + z * 13))
+        const py = surface(px / w) + depth * (0.005 + (0.035 + 0.128 * z) * sin(PI * t))
+        const r = unit * (0.9 + 3.4 * q * q)
+        c.globalAlpha = fizz * (0.3 + 0.68 * q)
+        c.drawImage(sprite, px - r, py - r, r * 2, r * 2)
+      }
+      c.globalAlpha = 1
+    }
     title(true)
     c.restore()
     // A narrow refracted band follows the same surface as the colour boundary.
@@ -409,24 +406,15 @@ export function makeTide(canvas, ease, ramp) {
       c.stroke(rim)
       c.restore()
     }
-    // Spray follows ballistic arcs and disappears into the local wave on return.
-    for (const { age, size, dx } of impacts) {
-      const centre = 0.5 + dx
+    if (force) {
+      c.globalAlpha = force
       for (const [a, b, z] of spray) {
-        const u = (age - 0.11 * b) / (1.1 + 0.83 * z)
-        if (u <= 0 || u >= 1) continue
-        const side = a < 0.5 ? -1 : 1
-        const pos = centre + ((side * (0.014 + (0.035 + 0.096 * b) * u) * depth) / w) * size
-        const y = base(pos) + ripple(pos) - depth * size * 4 * u * (1 - u) * (0.036 + 0.096 * z)
-        if (y >= surface(pos)) continue
-        drawDrop(
-          w * pos,
-          y,
-          unit * (0.75 + 2.35 * b) * size * (1 - u * u),
-          1.25 + 0.64 * z,
-          side * (0.5 - u) * 1.48,
-        )
+        const t = (p * (0.73 + b * 0.54) + a) % 1
+        const pos = contact + ((a < 0.5 ? -1 : 1) * (0.018 + 0.057 * t * b) * depth) / w
+        const y = surface(pos) - depth * (0.016 + 0.037 * z) * 4 * t * (1 - t)
+        drawDrop(w * pos, y, unit * (0.5 + b * 1.4) * sin(PI * t), 1.2)
       }
+      c.globalAlpha = 1
     }
   }
   return { resize, paint }
