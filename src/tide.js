@@ -2,12 +2,10 @@ const { sin, cos, PI, exp } = Math
 const tau = 2 * PI
 // Release, impact, relative volume and lateral drift. All clocks use scroll progress.
 const drops = [
-  [64.1, 68.1, 1, -0.013],
-  [65.88, 69.46, 0.68, 0.032],
-  [67.02, 70.54, 0.87, -0.022],
-  [68.9, 71.94, 0.56, 0.052],
-  [69.8, 72.99, 0.92, 0.008],
-  [71.7, 74.18, 0.63, -0.046],
+  [63.6, 67.55, 1, -0.005],
+  [66.15, 69.78, 0.74, 0.009],
+  [68.05, 71.68, 0.94, -0.008],
+  [70.65, 73.64, 0.67, 0.006],
 ]
 function color(gradient, stops) {
   stops.forEach(([at, tint]) => gradient.addColorStop(at, tint))
@@ -81,7 +79,7 @@ export function makeTide(canvas, ease, ramp) {
     c.restore()
   }
   const foam = Array.from({ length: 400 }, () => [rand(), rand(), rand(), rand()])
-  const spray = Array.from({ length: 32 }, () => [rand(), rand(), rand()])
+  const spray = Array.from({ length: 17 }, () => [rand(), rand(), rand()])
   let falling = false
   let fullScale,
     moving = false,
@@ -142,7 +140,7 @@ export function makeTide(canvas, ease, ramp) {
     const surge = ease(p, 68, 73) * (1 - ease(p, 80, 86))
     if (level > h * 1.04) return
     const depth = Math.min(h, w * 0.94)
-    const radius = unit * 16
+    const radius = unit * 8.6
     const base = (u, l = 0) => {
       const a = tau * u
       return (
@@ -154,6 +152,39 @@ export function makeTide(canvas, ease, ramp) {
             0.0015 * sin(a * 13 + p * 2.18))
       )
     }
+    // Displace the actual liquid boundary: cavity, flared shoulders, then a rebound jet.
+    const impacts = []
+    for (const [, hit, size, dx] of drops) {
+      const age = p - hit
+      if (age <= 0 || age >= 2.4) continue
+      const spread = 0.016 + 0.045 * age
+      impacts.push({
+        age,
+        size,
+        dx,
+        spread,
+        hollow: 0.049 * ease(age, 0, 0.19) * (1 - ease(age, 0.2, 0.61)),
+        crown: 0.055 * ease(age, 0, 0.28) * (1 - ease(age, 0.32, 1.05)),
+        jet: 0.097 * ease(age, 0.35, 0.8) * (1 - ease(age, 0.8, 1.76)),
+      })
+    }
+    function splash(u) {
+      let displacement = 0
+      for (const a of impacts) {
+        const d = ((u - 0.5 - a.dx) * w) / depth
+        if (Math.abs(d) > 0.24) continue
+        const left = (d + a.spread) / 0.014,
+          right = (d - a.spread * 1.22) / 0.018
+        const centre = (d - 0.007 * sin(a.age * 4)) / (0.01 + 0.009 * a.age)
+        displacement +=
+          depth *
+          a.size *
+          (a.hollow * exp((-d * d) / 0.00039) -
+            a.crown * (exp(-left * left) + 0.72 * exp(-right * right)) -
+            a.jet * (0.73 * exp(-centre * centre) + 0.27 * exp(-centre * centre * 0.15)))
+      }
+      return displacement
+    }
     // Travelling ripples decay with distance and time.
     const ripple = (u) => {
       let y = 0
@@ -163,7 +194,7 @@ export function makeTide(canvas, ease, ramp) {
         const d = Math.abs(u - 0.5 - dx) - age * 0.148
         y -=
           depth *
-          0.052 *
+          0.028 *
           size *
           sin(Math.min(1, age * 3) * 1.57) *
           exp(-age * 0.64 - 170 * d * d) *
@@ -172,11 +203,11 @@ export function makeTide(canvas, ease, ramp) {
       return y
     }
     // Compute the travelling ripples once per sample, shared by every layer.
-    const count = Math.ceil(w / (moving ? 10 : 5))
+    const count = impacts.length ? Math.max(260, Math.ceil(w / 3)) : Math.ceil(w / (moving ? 10 : 5))
     const heights = new Float32Array(count + 1),
       ripples = new Float32Array(count + 1)
     for (let j = 0; j <= count; j++) {
-      ripples[j] = ripple(j / count)
+      ripples[j] = ripple(j / count) + splash(j / count)
       heights[j] = base(j / count) + ripples[j]
     }
     function surface(u) {
@@ -237,30 +268,64 @@ export function makeTide(canvas, ease, ramp) {
       c.fillStyle = tint
       c.fill(profile(l, offset))
     }
-    // Glossy meniscus stretches into a fine neck before separating.
+    // The head accelerates before the trailing filament pinches free.
     for (const [start, hit, size, dx] of drops) {
-      const age = p - start
-      if (age < -1.02 || p >= hit) continue
+      if (p < start - 0.75 || p > hit + 0.95) continue
       const t = ramp(p, start, hit),
-        growth = ease(p, start - 1, start)
-      const r = radius * size * growth
+        grow = ease(p, start - 0.75, start)
+      const r = radius * size * grow
+      if (!r) continue
+      const bottom = surface(0.5 + dx)
+      const y = tip + r * 2.7 + (bottom - tip - r * 2.7) * t * t
       const xx = x + w * dx * t * t
-      const yy = tip + r * (1 + 1.46 * growth)
-      const impact = surface(0.5 + dx)
-      const y = yy + (impact - yy) * t * t
-      const stretch = 1 + 0.38 * growth * exp(-5 * t) + sin(18 * t) * 0.11
-      if (age < 0.32) {
-        const neck = r * (1 - ease(age, -0.12, 0.32))
-        c.beginPath()
-        c.moveTo(x - neck * 0.74, tip - 1)
-        c.quadraticCurveTo(x - neck * 0.04, tip + r, xx - r * 0.62, y - r * 0.6)
-        c.lineTo(xx + r * 0.62, y - r * 0.6)
-        c.quadraticCurveTo(x + neck * 0.04, tip + r, x + neck * 0.74, tip - 1)
-        c.fillStyle = '#421708'
-        c.fill()
-      }
-      drawDrop(xx, y, r, stretch, -dx * 4 * t)
-      if (t > 0.18) drawDrop(xx - dx * 100, y - r * (2.5 + t * 2), r * 0.24 * ease(t, 0.18, 0.27), 1.25)
+      const tail = ease(p, start + 2.18, hit + 0.95)
+      const top = tip - 2 + tail * (bottom - tip + 5)
+      const reach = y - top
+      if (reach <= 0) continue
+      const root = x + (xx - x) * tail
+      const thickness = r * (0.44 + 0.09 * sin(p * 6)) * (1 - 0.64 * sin(PI * tail))
+      const bulb = r * (1 - 0.68 * ease(t, 0.78, 1))
+      const tint = color(c.createLinearGradient(xx - r, 0, xx + r, 0), [
+        [0, '#773009'],
+        [0.26, '#ce7636'],
+        [0.46, '#632205'],
+        [0.8, '#421603'],
+        [1, '#a24b0a'],
+      ])
+      c.fillStyle = tint
+      c.beginPath()
+      c.moveTo(root - thickness, top)
+      c.bezierCurveTo(
+        root - thickness * 0.55,
+        top + reach * 0.46,
+        xx - bulb * 0.34,
+        y - bulb * 2.9,
+        xx - bulb * 0.86,
+        y - bulb * 0.58,
+      )
+      c.bezierCurveTo(
+        xx - bulb * 1.52,
+        y + bulb * 1.76,
+        xx + bulb * 1.4,
+        y + bulb * 1.64,
+        xx + bulb * 0.85,
+        y - bulb * 0.6,
+      )
+      c.bezierCurveTo(
+        xx + bulb * 0.45,
+        y - bulb * 2.8,
+        root + thickness * 0.64,
+        top + reach * 0.36,
+        root + thickness,
+        top,
+      )
+      c.fill()
+      c.beginPath()
+      c.moveTo(root - thickness * 0.45, top + 1)
+      c.quadraticCurveTo(root - thickness * 0.23, top + reach * 0.52, xx - bulb * 0.46, y)
+      c.strokeStyle = '#ffcb8399'
+      c.lineWidth = Math.max(0.5, r * 0.14)
+      c.stroke()
     }
     c.save()
     c.fillStyle = color(c.createLinearGradient(0, level - edge * 2, 0, level + depth * 0.83), [
@@ -344,42 +409,22 @@ export function makeTide(canvas, ease, ramp) {
       c.stroke(rim)
       c.restore()
     }
-    for (const [, hit, size, dx] of drops) {
-      const age = p - hit
-      if (age < 0 || age > 2.65) continue
-      const xx = w * (0.5 + dx),
-        y = surface(0.5 + dx)
-      const t = age / 2.65
-      const kick = sin(PI * t) * exp(-2 * t) * size
-      c.save()
-      c.translate(xx, y)
-      const height = depth * kick * 0.26,
-        span = depth * kick * 0.24
-      c.beginPath()
-      c.moveTo(-span, 3)
-      c.bezierCurveTo(-span * 0.24, 0, -span * 0.35, -height * 0.57, -span * 0.47, -height * 0.79)
-      c.quadraticCurveTo(0, -height * 0.13, span * 0.53, -height)
-      c.bezierCurveTo(span * 0.35, -height * 0.45, span * 0.18, 0, span, 3)
-      c.fillStyle = color(c.createLinearGradient(-span, 0, span, 0), [
-        [0, '#713311'],
-        [0.33, '#bb621c'],
-        [0.51, '#421606'],
-        [0.9, '#984516'],
-      ])
-      c.fill()
-      c.strokeStyle = '#fac891'
-      c.lineWidth = unit
-      c.stroke()
-      c.restore()
+    // Spray follows ballistic arcs and disappears into the local wave on return.
+    for (const { age, size, dx } of impacts) {
+      const centre = 0.5 + dx
       for (const [a, b, z] of spray) {
-        const u = t * (1.04 + b * 0.63)
-        if (u >= 1) continue
+        const u = (age - 0.11 * b) / (1.1 + 0.83 * z)
+        if (u <= 0 || u >= 1) continue
+        const side = a < 0.5 ? -1 : 1
+        const pos = centre + ((side * (0.014 + (0.035 + 0.096 * b) * u) * depth) / w) * size
+        const y = base(pos) + ripple(pos) - depth * size * 4 * u * (1 - u) * (0.036 + 0.096 * z)
+        if (y >= surface(pos)) continue
         drawDrop(
-          xx + (a - 0.5) * depth * 0.48 * u * size,
-          y - depth * 0.72 * u * (1 - u) * size * (0.32 + b),
-          unit * size * (1 + z ** 3 * 6),
-          1.3,
-          2 * a - 1,
+          w * pos,
+          y,
+          unit * (0.75 + 2.35 * b) * size * (1 - u * u),
+          1.25 + 0.64 * z,
+          side * (0.5 - u) * 1.48,
         )
       }
     }
