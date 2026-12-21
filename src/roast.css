@@ -1,0 +1,217 @@
+@font-face {
+  font-family: Alegreya;
+  src: url('@fontsource/alegreya/files/alegreya-cyrillic-900-normal.woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Alegreya;
+  src: url('@fontsource/alegreya/files/alegreya-cyrillic-900-italic.woff2');
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+.roast {
+  position: absolute;
+  inset: 0;
+  height: 100svh;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse at 48% 37%, #e7d2b7, transparent 58%),
+    linear-gradient(116deg, #b3977f, #d5bba0 48%, #ac8973);
+}
+.roast:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('./grain.png');
+  opacity: 0.035;
+}
+.roast:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      119deg,
+      #492c2026 5%,
+      transparent 14% 20%,
+      #4126191a 26%,
+      transparent 30% 72%,
+      #64372622 77%,
+      transparent 81%
+    ),
+    linear-gradient(15deg, #613b233a, transparent 35%);
+}
+header.coffee {
+  background: linear-gradient(#c9ad9275, transparent);
+  color: #271910;
+}
+.coffee .mark,
+.coffee .brand span {
+  color: #7d361c;
+}
+#hello {
+  color: #291b13;
+}
+#hello .welcome {
+  inset: 0;
+  transform: none;
+  width: auto;
+}
+#hello h1,
+.motion #grind h2 {
+  position: absolute;
+  top: 31%;
+  left: 0;
+  transform: none;
+  width: 100%;
+  font:
+    900 min(11.7vw, 19svh)/0.94 Alegreya,
+    Georgia,
+    serif;
+  letter-spacing: -0.039em;
+  color: #301a10;
+}
+#hello h1 span,
+#grind h2 span {
+  position: absolute;
+  right: 60%;
+  white-space: nowrap;
+}
+#hello h1 em,
+#grind h2 em {
+  position: absolute;
+  left: 59%;
+  top: -0.19em;
+  font-size: 1.32em;
+  color: #853c22;
+  font-style: italic;
+}
+#hello .welcome p,
+#hello .cta {
+  position: absolute;
+  left: 6.2%;
+  margin: 0;
+}
+#hello .welcome p {
+  top: 56%;
+  font-size: clamp(14px, 1.4vw, 2.4svh);
+  line-height: 1.4;
+}
+#hello .cta {
+  top: 70%;
+}
+#hello .hours {
+  top: auto;
+  bottom: 15%;
+  right: 7%;
+  transform: none;
+}
+#hello .more i {
+  color: #442719;
+}
+#hello .hours svg {
+  color: #69361e;
+}
+.motion #grind h2 {
+  top: 12%;
+  font-size: min(10vw, 16svh);
+}
+.motion #grind h2 span {
+  right: 60%;
+}
+.motion #grind h2 em {
+  left: 60%;
+  font-size: 1.18em;
+  top: 0.03em;
+}
+#grind p {
+  position: absolute;
+  left: 6.2%;
+  bottom: 8%;
+  font-size: clamp(14px, 1.25vw, 22px);
+  line-height: 1.45;
+}
+.motion .machine .hopper {
+  clip-path: inset(0 0 56.8% 0);
+}
+.machine .part {
+  display: none;
+  inset: 0 auto auto 0;
+}
+.motion .machine .part {
+  display: block;
+}
+.motion .machine .rotor {
+  filter: none;
+}
+.motion .machine:before {
+  content: '';
+  position: absolute;
+  top: 93%;
+  height: 7%;
+  width: 115%;
+  left: -5%;
+  background: radial-gradient(ellipse, #32180c66, transparent 68%);
+  opacity: var(--shadow, 1);
+}
+@media (max-aspect-ratio: 4/5) {
+  #hello h1 {
+    top: 18%;
+    font-size: min(28vw, 15svh);
+    left: 6%;
+  }
+  #hello h1 span,
+  #hello h1 em {
+    position: static;
+  }
+  #hello h1 em {
+    margin-top: -0.15em;
+  }
+  #hello .welcome p {
+    top: 54%;
+    font-size: min(4.4vw, 2.4svh);
+  }
+  #hello .cta {
+    top: 68%;
+  }
+  #hello .hours {
+    bottom: 11%;
+  }
+  .motion #grind h2 {
+    top: 8.5%;
+    font-size: 11vw;
+  }
+  .motion #grind h2 span {
+    right: 53%;
+  }
+  .motion #grind h2 em {
+    left: 52%;
+  }
+  #grind p {
+    bottom: 19%;
+    width: 31%;
+    font-size: 3.3vw;
+  }
+}
+
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 6/5) {
+  #hello .welcome p {
+    font-size: 1.9vw;
+  }
+  #hello .cta {
+    font-size: 1.8vw;
+  }
+}
+html:not(.motion) .machine {
+  left: 50%;
+  width: min(25vw, 38svh);
+}
+html:not(.motion) #grind h2 span,
+html:not(.motion) #grind h2 em {
+  position: static;
+}
+html:not(.motion) #grind p {
+  bottom: 22%;
+}

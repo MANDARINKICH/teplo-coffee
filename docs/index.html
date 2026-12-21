@@ -8,7 +8,7 @@
       name="description"
       content="Кофейня «Тепло» на Покровке. Как мы завариваем фильтр-кофе, меню с ценами и история первого столика у окна. Демонстрационный сайт."
     />
-    <link rel="preload" href="./assets/mill-C8UtpnDd.webp" as="image" fetchpriority="high" />
+    <link rel="preload" href="./assets/empty-DzAmlD9t.webp" as="image" fetchpriority="high" />
     <script>
       document.documentElement.classList.add('starting')
       window.addEventListener('load', () => document.documentElement.classList.remove('starting'), {
@@ -19,8 +19,8 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23372016'/%3E%3Cpath d='M9 10Q19 13 22 22' stroke='%23f3e9d7' stroke-width='3' fill='none'/%3E%3C/svg%3E"
     />
-    <script type="module" crossorigin src="./assets/index-BxqNuArl.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DgbeokTn.css">
+    <script type="module" crossorigin src="./assets/index-D6YjbQrn.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DzGJ23s2.css">
   </head>
   <body>
     <header>
@@ -40,10 +40,11 @@
     <main id="home">
       <div id="journey">
         <div class="stage">
+          <div class="roast" aria-hidden="true"></div>
           <section id="hello">
             <div class="welcome">
-              <h1>Доброе утро, <em>Покровка</em></h1>
-              <p>Варим кофе и печём булочки<br />с восьми утра.</p>
+              <h1><span>Доброе</span> <em>утро</em></h1>
+              <p>Кофейня на Покровке.<br />Варим кофе и печём булочки<br />с восьми утра.</p>
               <a class="cta" href="#menu">Смотреть меню <span aria-hidden="true">↓</span></a>
             </div>
             <div class="hours">
@@ -69,81 +70,101 @@
           </section>
           <div class="machine" aria-hidden="true">
             <img
-              src="./assets/mill-C8UtpnDd.webp"
+              src="./assets/empty-DzAmlD9t.webp"
               alt=""
               fetchpriority="high"
               class="hopper"
               width="524"
               height="1024"
             />
+            <img alt="" class="part chute" src="./assets/chute-sJDenUm8.webp" /><img
+              alt=""
+              class="part neck"
+              src="./assets/neck-gPpWfhaE.webp"
+            /><img alt="" class="part springA" src="./assets/coil-RJR7XDo7.webp" /><img
+              alt=""
+              class="part springB"
+              src="./assets/coil-RJR7XDo7.webp"
+            /><img alt="" class="part ring" src="./assets/ring-CKSazoPG.webp" /><img
+              alt=""
+              class="part rotor"
+              src="./assets/rotor-B05VjQ44.webp"
+            /><img alt="" class="part west" src="./assets/west-Dk5Ridx-.webp" /><img
+              alt=""
+              class="part east"
+              src="./assets/east-De5Xodap.webp"
+            /><img alt="" class="part dial" src="./assets/dial-C-Tnaln_.webp" /><img
+              alt=""
+              class="part boltA"
+              src="./assets/bolt-C_-hu2iC.webp"
+            /><img alt="" class="part boltB" src="./assets/bolt-C_-hu2iC.webp" /><img
+              alt=""
+              class="part boltC"
+              src="./assets/bolt-C_-hu2iC.webp"
+            /><img alt="" class="part boltD" src="./assets/bolt-C_-hu2iC.webp" />
           </div>
           <section id="grind">
-            <h2>Мелем</h2>
-            <img class="burr" src="./assets/burr-DFOF7IO_.webp" alt="Стальной жернов" loading="lazy" />
+            <h2><span>Свежий</span> <em>помол</em></h2>
+            <p>Мелем зёрна перед завариванием,<br />чтобы сохранить аромат.</p>
           </section>
           <section id="brew">
             <div class="caption">
-              <h2>Завариваем</h2>
-              <p>Первые полминуты даём<br />кофе раскрыться.</p>
+              <h2>Время <em>раскрыться</em></h2>
+              <p>Смачиваем помол по кругу.<br />Ждём полминуты и тонкой<br />струёй доливаем воду.</p>
             </div>
+            <div class="timer" aria-hidden="true"><b>30</b> сек</div>
             <div class="cone">
-              <img src="./assets/filter-COybGwYv.webp" alt="Стеклянная воронка с бумажным фильтром" loading="lazy" />
-              <div class="grounds"></div>
+              <img
+                src="./assets/dripper-DYS3dlPR.webp"
+                width="548"
+                height="485"
+                alt="Стеклянная воронка с бумажным фильтром"
+                loading="lazy"
+              />
+              <div class="bed">
+                <div class="grounds">
+                  <img src="./assets/roast-bed-C4OezWr5.webp" alt="" loading="lazy" /><img
+                    class="bloom"
+                    src="./assets/bloom-CWZayozH.webp"
+                    alt=""
+                    loading="lazy"
+                  />
+                </div>
+              </div>
               <div class="steam"></div>
             </div>
-            <img class="kettle" src="./assets/kettle-BitZFswT.webp" loading="lazy" alt="Чайник с тонким носиком" />
+            <img class="kettle" src="./assets/bronze-COKjFps1.webp" loading="lazy" alt="Чайник с тонким носиком" />
           </section>
           <canvas aria-hidden="true"></canvas>
-          <section id="drop"><h2>Ещё капля</h2></section>
+          <section id="drop"><h2>Капля за каплей</h2></section>
           <svg class="liquid" aria-hidden="true">
-            <defs>
-              <linearGradient id="glass">
-                <stop stop-color="#896049" />
-                <stop offset=".35" stop-color="#fff5cf" />
-                <stop offset=".8" stop-color="#f8f3e5" />
-                <stop offset="1" stop-color="#694733" />
-              </linearGradient>
-              <linearGradient id="coffee" x2="0" y2="1">
-                <stop stop-color="#90401a" />
-                <stop offset=".28" stop-color="#512411" />
-                <stop offset="1" stop-color="#2a140d" />
-              </linearGradient>
-              <clipPath id="flood"><path /></clipPath>
+            <g id="water">
+              <path fill="#342215" opacity=".6" />
+              <path fill="#e1cfb1" opacity=".82" />
+              <path fill="#fffdf3" />
+              <path fill="#855c3b" opacity=".72" />
+              <path fill="#fff9df" />
               <path
-                id="tear"
-                d="M0 -21 Q-2 -12 -7 -4 A8 9 0 1 0 7 -4 Q2 -12 0 -21Z"
-                fill="url(#coffee)"
+                fill="none"
+                stroke="#fff"
+                stroke-linecap="round"
+                stroke-dasharray="7 13 2 17 26 15"
               />
-            </defs>
-            <g id="water" fill="none" stroke-linecap="round">
-              <path stroke="#885930" stroke-width="7" stroke-opacity=".45" />
-              <path stroke="#fff9dc" stroke-width="4" />
-            </g>
-            <g class="drips">
-              <use href="#tear" />
-              <use href="#tear" />
-              <use href="#tear" />
-            </g>
-            <path id="pour" stroke="#743314" fill="none" />
-            <g clip-path="url(#flood)">
-              <rect width="100%" height="100%" fill="url(#coffee)" />
-              <text text-anchor="middle" fill="#F3E9D7" x="50%" y="55%" dominant-baseline="central">
-                Ещё капля
-              </text>
-            </g>
-            <path id="crest" stroke="#c57436" stroke-width="4" fill="none" />
-            <ellipse id="ring" stroke="#f4b062" stroke-width="2" fill="none" />
-          </svg>
+            </g></svg
+          ><canvas class="tide" aria-hidden="true"></canvas>
           <section id="finish">
             <div class="serving">
-              <h2>Кофе<br />готов</h2>
+              <h2>Кофе <em>готов</em></h2>
               <div class="tray">
-                <img class="bun" loading="lazy" src="./assets/bun-Vbuh7he1.webp" alt="Булочка с корицей" /><img
-                  class="drink"
-                  src="./assets/cup-DdQV3ZWL.webp"
-                  loading="lazy"
-                  alt="Фильтр-кофе в керамической чашке"
-                />
+                <img class="bun" loading="lazy" src="./assets/cinnamon-DDS9bbcM.webp" alt="Булочка с корицей" />
+                <div class="cup">
+                  <img
+                    class="drink"
+                    src="./assets/porcelain-GpukLyc0.webp"
+                    loading="lazy"
+                    alt="Фильтр-кофе в керамической чашке"
+                  /><canvas class="aroma" aria-hidden="true"></canvas>
+                </div>
               </div>
             </div>
           </section>
@@ -166,7 +187,13 @@
             >
           </div>
           <div class="group">
-            <h3>Кофе</h3>
+            <h3>
+              <svg viewBox="0 0 32 28" aria-hidden="true">
+                <path
+                  d="M3 9h20v7a9 9 0 0 1-9 8h-2a9 9 0 0 1-9-8zM23 11h3a4 4 0 0 1 0 8h-4M2 26h23M10 6q2-1 0-3M15 6q2-1 0-4"
+                /></svg
+              >Кофе
+            </h3>
             <dl>
               <dt>Эспрессо</dt>
               <dd>40 мл</dd>
@@ -189,7 +216,11 @@
             </dl>
           </div>
           <div class="group">
-            <h3>Из печи</h3>
+            <h3>
+              <svg viewBox="0 0 32 28" aria-hidden="true">
+                <path d="M6 22Q1 23 2 17Q5 6 16 6T30 17Q31 23 26 22ZM10 8l3 6M16 6l3 6M22 8l3 6" /></svg
+              >Из печи
+            </h3>
             <dl>
               <dt>Круассан</dt>
               <dd>90 г</dd>

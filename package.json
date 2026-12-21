@@ -4,6 +4,8 @@
   "description": "Тепло — кофейня на Покровке",
   "scripts": {
     "dev": "vite",
+    "fps": "node fps.mjs",
+    "bake": "node bake.mjs",
     "build": "vite build",
     "offline": "vite build --mode offline --outDir preview && node offline.js",
     "preview": "vite preview",
@@ -17,12 +19,18 @@
   "type": "module",
   "dependencies": {
     "@fontsource-variable/onest": "^5.3.2",
+    "@fontsource/alegreya": "^5.3.1",
     "@fontsource/yeseva-one": "^5.3.1",
-    "gsap": "^3.15.1"
+    "@react-three/fiber": "^9.8.2",
+    "gsap": "^3.15.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "cannon-es": "^0.20.0",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "lighthouse": "^13.9.1",
